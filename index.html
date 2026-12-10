@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amer Karim Heat Conduction - 1D rod solver</title>
+<meta name="description" content="1D heat conduction on a rod: Crank-Nicolson finite differences checked against the exact solution of the heat equation.">
+<style>
+  :root { --bg:#0d1117; --panel:#161b22; --line:#30363d; --text:#e6edf3; --muted:#8b949e; --accent:#58a6ff; --warm:#ffa657; --good:#3fb950; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 ui-sans-serif,system-ui,"Segoe UI",Roboto,Arial,sans-serif}
+  main{max-width:900px;margin:0 auto;padding:28px 18px 64px}
+  h1{font-size:1.5rem;margin:0 0 4px}
+  h2{font-size:1.05rem;margin:26px 0 10px;color:var(--accent)}
+  .sub{color:var(--muted);margin:0 0 8px}
+  .sub.ar{direction:rtl;text-align:right}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+  canvas{width:100%;height:auto;display:block;background:#0d1117;border:1px solid var(--line);border-radius:8px}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+  button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:#21262d;color:var(--text);cursor:pointer}
+  button.on{background:var(--accent);border-color:var(--accent);color:#04121f;font-weight:600}
+  table{border-collapse:collapse;width:100%;margin-top:8px;font-variant-numeric:tabular-nums}
+  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:500;font-size:.85rem}
+  td.num{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .legend{display:flex;gap:18px;color:var(--muted);font-size:.85rem;margin-top:10px}
+  .key{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+  footer{margin-top:32px;color:var(--muted);font-size:.85rem}
+  a{color:var(--accent)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+</style>
+</head>
+<body>
+<main>
+  <h1>Amer Karim Heat Conduction</h1>
+  <p class="sub">1D rod, heat equation dT/dt = alpha d2T/dx2, zero at both ends, sine initial profile. The solid curve is the solver's Crank-Nicolson run; the dashed curve is the exact solution. Max difference across all frames: <strong>1.36e-04</strong>.</p>
+  <p class="sub ar">حل معادلة التوصيل الحراري في قضيب: منحنيات محسوبة بالمشروع نفسه، ومقارنة بالحل التحليلي الدقيق.</p>
+
+  <h2>Profile at time t</h2>
+  <div class="panel">
+    <canvas id="plot" width="1640" height="760"></canvas>
+    <div class="legend">
+      <span><span class="key" style="background:var(--warm)"></span>Crank-Nicolson solver</span>
+      <span><span class="key" style="background:var(--accent)"></span>exact solution</span>
+      <span id="meta"></span>
+    </div>
+    <div class="row" id="times"></div>
+  </div>
+
+  <h2>Frame data (from the real solver)</h2>
+  <div class="panel">
+    <table>
+      <thead><tr><th>t (s)</th><th>steps</th><th>r = alpha dt / dx^2</th><th>peak T</th><th>max error vs exact</th></tr></thead>
+      <tbody id="frames"></tbody>
+    </table>
+  </div>
+
+  <footer>
+    MIT licensed. Source, tests and CI: <a href="https://github.com/amerkarim114-hab/Amer-Karim-Heat-Conduction">Amer-Karim-Heat-Conduction</a>. Built by Amer Karim.
+  </footer>
+</main>
+<script id="data" type="application/json">{"n": 41, "length": 1.0, "alpha": 0.01, "times": [0.0, 0.2, 0.5, 1.0, 2.0, 4.0], "runs": [{"t": 0.0, "x": [0.0, 0.025, 0.05, 0.075, 0.1, 0.125, 0.15, 0.175, 0.2, 0.225, 0.25, 0.275, 0.3, 0.325, 0.35, 0.375, 0.4, 0.425, 0.45, 0.475, 0.5, 0.525, 0.55, 0.575, 0.6, 0.625, 0.65, 0.675, 0.7, 0.725, 0.75, 0.775, 0.8, 0.825, 0.85, 0.875, 0.9, 0.925, 0.95, 0.975, 1.0], "T": [0.0, 0.0784591, 0.15643447, 0.23344536, 0.30901699, 0.38268343, 0.4539905, 0.52249856, 0.58778525, 0.64944805, 0.70710678, 0.76040597, 0.80901699, 0.85264016, 0.89100652, 0.92387953, 0.95105652, 0.97236992, 0.98768834, 0.99691733, 1.0, 0.99691733, 0.98768834, 0.97236992, 0.95105652, 0.92387953, 0.89100652, 0.85264016, 0.80901699, 0.76040597, 0.70710678, 0.64944805, 0.58778525, 0.52249856, 0.4539905, 0.38268343, 0.30901699, 0.23344536, 0.15643447, 0.0784591, 0.0], "steps": 0, "dt": 0.0, "r": 0.0, "scheme": "initial"}, {"t": 0.2, "x": [0.0, 0.025, 0.05, 0.075, 0.1, 0.125, 0.15, 0.175, 0.2, 0.225, 0.25, 0.275, 0.3, 0.325, 0.35, 0.375, 0.4, 0.425, 0.45, 0.475, 0.5, 0.525, 0.55, 0.575, 0.6, 0.625, 0.65, 0.675, 0.7, 0.725, 0.75, 0.775, 0.8, 0.825, 0.85, 0.875, 0.9, 0.925, 0.95, 0.975, 1.0], "T": [0.0, 0.07692634, 0.1533784, 0.22888483, 0.30298011, 0.37520741, 0.44512144, 0.51229115, 0.57630241, 0.63676058, 0.6932929, 0.74555084, 0.79321222, 0.83598318, 0.87360002, 0.90583083, 0.93247689, 0.95337392, 0.96839308, 0.97744178, 0.98046422, 0.97744178, 0.96839308, 0.95337392, 0.93247689, 0.90583083, 0.87360002, 0.83598318, 0.79321222, 0.74555084, 0.6932929, 0.63676058, 0.57630241, 0.51229115, 0.44512144, 0.37520741, 0.30298011, 0.22888483, 0.1533784, 0.07692634, 0.0], "steps": 4, "dt": 0.06250000000000001, "r": 1.0, "scheme": "crank-nicolson"}, {"t": 0.5, "x": [0.0, 0.025, 0.05, 0.075, 0.1, 0.125, 0.15, 0.175, 0.2, 0.225, 0.25, 0.275, 0.3, 0.325, 0.35, 0.375, 0.4, 0.425, 0.45, 0.475, 0.5, 0.525, 0.55, 0.575, 0.6, 0.625, 0.65, 0.675, 0.7, 0.725, 0.75, 0.775, 0.8, 0.825, 0.85, 0.875, 0.9, 0.925, 0.95, 0.975, 1.0], "T": [0.0, 0.07468316, 0.14890587, 0.22221053, 0.29414518, 0.36426633, 0.43214166, 0.49735269, 0.55949738, 0.61819258, 0.67307642, 0.72381052, 0.77008208, 0.81160583, 0.84812577, 0.87941672, 0.90528578, 0.92557345, 0.94015465, 0.94893949, 0.9518738, 0.94893949, 0.94015465, 0.92557345, 0.90528578, 0.87941672, 0.84812577, 0.81160583, 0.77008208, 0.72381052, 0.67307642, 0.61819258, 0.55949738, 0.49735269, 0.43214166, 0.36426633, 0.29414518, 0.22221053, 0.14890587, 0.07468316, 0.0], "steps": 8, "dt": 0.06250000000000001, "r": 1.0, "scheme": "crank-nicolson"}, {"t": 1.0, "x": [0.0, 0.025, 0.05, 0.075, 0.1, 0.125, 0.15, 0.175, 0.2, 0.225, 0.25, 0.275, 0.3, 0.325, 0.35, 0.375, 0.4, 0.425, 0.45, 0.475, 0.5, 0.525, 0.55, 0.575, 0.6, 0.625, 0.65, 0.675, 0.7, 0.725, 0.75, 0.775, 0.8, 0.825, 0.85, 0.875, 0.9, 0.925, 0.95, 0.975, 1.0], "T": [0.0, 0.07108894, 0.14173959, 0.21151638, 0.27998909, 0.34673558, 0.41134433, 0.473417, 0.5325709, 0.58844132, 0.64068381, 0.68897627, 0.73302096, 0.77254633, 0.80730869, 0.83709374, 0.86171781, 0.88102912, 0.89490858, 0.90327064, 0.90606373, 0.90327064, 0.89490858, 0.88102912, 0.86171781, 0.83709374, 0.80730869, 0.77254633, 0.73302096, 0.68897627, 0.64068381, 0.58844132, 0.5325709, 0.473417, 0.41134433, 0.34673558, 0.27998909, 0.21151638, 0.14173959, 0.07108894, 0.0], "steps": 16, "dt": 0.06250000000000001, "r": 1.0, "scheme": "crank-nicolson"}, {"t": 2.0, "x": [0.0, 0.025, 0.05, 0.075, 0.1, 0.125, 0.15, 0.175, 0.2, 0.225, 0.25, 0.275, 0.3, 0.325, 0.35, 0.375, 0.4, 0.425, 0.45, 0.475, 0.5, 0.525, 0.55, 0.575, 0.6, 0.625, 0.65, 0.675, 0.7, 0.725, 0.75, 0.775, 0.8, 0.825, 0.85, 0.875, 0.9, 0.925, 0.95, 0.975, 1.0], "T": [0.0, 0.06441111, 0.12842511, 0.19164732, 0.25368796, 0.31416453, 0.37270417, 0.42894597, 0.48254317, 0.53316534, 0.58050036, 0.62425641, 0.6641637, 0.69997621, 0.73147313, 0.75846027, 0.78077126, 0.79826853, 0.81084421, 0.81842076, 0.82095148, 0.81842076, 0.81084421, 0.79826853, 0.78077126, 0.75846027, 0.73147313, 0.69997621, 0.6641637, 0.62425641, 0.58050036, 0.53316534, 0.48254317, 0.42894597, 0.37270417, 0.31416453, 0.25368796, 0.19164732, 0.12842511, 0.06441111, 0.0], "steps": 32, "dt": 0.06250000000000001, "r": 1.0, "scheme": "crank-nicolson"}, {"t": 4.0, "x": [0.0, 0.025, 0.05, 0.075, 0.1, 0.125, 0.15, 0.175, 0.2, 0.225, 0.25, 0.275, 0.3, 0.325, 0.35, 0.375, 0.4, 0.425, 0.45, 0.475, 0.5, 0.525, 0.55, 0.575, 0.6, 0.625, 0.65, 0.675, 0.7, 0.725, 0.75, 0.775, 0.8, 0.825, 0.85, 0.875, 0.9, 0.925, 0.95, 0.975, 1.0], "T": [0.0, 0.0528784, 0.10543078, 0.15733315, 0.20826551, 0.25791384, 0.30597204, 0.35214383, 0.39614453, 0.43770288, 0.47656263, 0.51248422, 0.54524618, 0.57464651, 0.60050395, 0.62265909, 0.64097532, 0.65533973, 0.66566376, 0.67188374, 0.67396134, 0.67188374, 0.66566376, 0.65533973, 0.64097532, 0.62265909, 0.60050395, 0.57464651, 0.54524618, 0.51248422, 0.47656263, 0.43770288, 0.39614453, 0.35214383, 0.30597204, 0.25791384, 0.20826551, 0.15733315, 0.10543078, 0.0528784, 0.0], "steps": 64, "dt": 0.06250000000000001, "r": 1.0, "scheme": "crank-nicolson"}], "exact": [{"t": 0.0, "T": [0.0, 0.0784591, 0.15643447, 0.23344536, 0.30901699, 0.38268343, 0.4539905, 0.52249856, 0.58778525, 0.64944805, 0.70710678, 0.76040597, 0.80901699, 0.85264016, 0.89100652, 0.92387953, 0.95105652, 0.97236992, 0.98768834, 0.99691733, 1.0, 0.99691733, 0.98768834, 0.97236992, 0.95105652, 0.92387953, 0.89100652, 0.85264016, 0.80901699, 0.76040597, 0.70710678, 0.64944805, 0.58778525, 0.52249856, 0.4539905, 0.38268343, 0.30901699, 0.23344536, 0.15643447, 0.0784591, 0.0]}, {"t": 0.2, "T": [0.0, 0.07692556, 0.15337685, 0.22888252, 0.30297705, 0.37520363, 0.44511695, 0.51228598, 0.5762966, 0.63675415, 0.69328591, 0.74554332, 0.79320422, 0.83597474, 0.87359121, 0.90582169, 0.93246748, 0.9533643, 0.96838331, 0.97743192, 0.98045433, 0.97743192, 0.96838331, 0.9533643, 0.93246748, 0.90582169, 0.87359121, 0.83597474, 0.79320422, 0.74554332, 0.69328591, 0.63675415, 0.5762966, 0.51228598, 0.44511695, 0.37520363, 0.30297705, 0.22888252, 0.15337685, 0.07692556, 0.0]}, {"t": 0.5, "T": [0.0, 0.07468128, 0.14890212, 0.22220492, 0.29413777, 0.36425715, 0.43213077, 0.49734016, 0.55948328, 0.618177, 0.67305945, 0.72379227, 0.77006267, 0.81158538, 0.84810439, 0.87939456, 0.90526296, 0.92555012, 0.94013096, 0.94891557, 0.95184981, 0.94891557, 0.94013096, 0.92555012, 0.90526296, 0.87939456, 0.84810439, 0.81158538, 0.77006267, 0.72379227, 0.67305945, 0.618177, 0.55948328, 0.49734016, 0.43213077, 0.36425715, 0.29413777, 0.22220492, 0.14890212, 0.07468128, 0.0]}, {"t": 1.0, "T": [0.0, 0.07108536, 0.14173245, 0.21150571, 0.27997498, 0.3467181, 0.41132359, 0.47339313, 0.53254405, 0.58841166, 0.64065151, 0.68894153, 0.732984, 0.77250738, 0.807268, 0.83705154, 0.86167438, 0.8809847, 0.89486347, 0.9032251, 0.90601806, 0.9032251, 0.89486347, 0.8809847, 0.86167438, 0.83705154, 0.807268, 0.77250738, 0.732984, 0.68894153, 0.64065151, 0.58841166, 0.53254405, 0.47339313, 0.41132359, 0.3467181, 0.27997498, 0.21150571, 0.14173245, 0.07108536, 0.0]}, {"t": 2.0, "T": [0.0, 0.06440462, 0.12841216, 0.191628, 0.25366238, 0.31413286, 0.3726666, 0.42890273, 0.48249453, 0.53311159, 0.58044184, 0.62419347, 0.66409674, 0.69990564, 0.73139938, 0.75838381, 0.78069254, 0.79818805, 0.81076246, 0.81833825, 0.82086872, 0.81833825, 0.81076246, 0.79818805, 0.78069254, 0.75838381, 0.73139938, 0.69990564, 0.66409674, 0.62419347, 0.58044184, 0.53311159, 0.48249453, 0.42890273, 0.3726666, 0.31413286, 0.25366238, 0.191628, 0.12841216, 0.06440462, 0.0]}, {"t": 4.0, "T": [0.0, 0.05286774, 0.10540952, 0.15730143, 0.20822352, 0.25786184, 0.30591035, 0.35207283, 0.39606466, 0.43761462, 0.47646655, 0.51238089, 0.54513624, 0.57453064, 0.60038287, 0.62253354, 0.64084609, 0.6552076, 0.66552954, 0.67174827, 0.67382545, 0.67174827, 0.66552954, 0.6552076, 0.64084609, 0.62253354, 0.60038287, 0.57453064, 0.54513624, 0.51238089, 0.47646655, 0.43761462, 0.39606466, 0.35207283, 0.30591035, 0.25786184, 0.20822352, 0.15730143, 0.10540952, 0.05286774, 0.0]}], "max_error": 0.00013589, "tests": 20}</script>
+<script>
+const D = JSON.parse(document.getElementById("data").textContent);
+const cv = document.getElementById("plot"), ctx = cv.getContext("2d");
+const W = cv.width, H = cv.height, pad = { l: 90, r: 30, t: 30, b: 70 };
+let current = D.runs.length - 1;
+
+function frame(i) {
+  const run = D.runs[i], exact = D.exact[i];
+  ctx.clearRect(0, 0, W, H);
+  const x0 = pad.l, x1 = W - pad.r, y0 = H - pad.b, y1 = pad.t;
+  // axes
+  ctx.strokeStyle = "#30363d"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(x0, y1); ctx.lineTo(x0, y0); ctx.lineTo(x1, y0); ctx.stroke();
+  ctx.fillStyle = "#8b949e"; ctx.font = "22px ui-monospace, monospace";
+  ctx.fillText("T", 40, y1 + 8); ctx.fillText("x (m)", x1 - 60, y0 + 40);
+  for (let v = 0; v <= 1.0001; v += 0.25) {
+    const y = y0 - v * (y0 - y1);
+    ctx.strokeStyle = "#21262d"; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+    ctx.fillStyle = "#8b949e"; ctx.fillText(v.toFixed(2), 30, y + 7);
+  }
+  const px = (x) => x0 + (x / D.length) * (x1 - x0);
+  const py = (T) => y0 - T * (y0 - y1);
+  const draw = (arr, color, dash) => {
+    ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.setLineDash(dash);
+    ctx.beginPath();
+    arr.forEach((T, i) => { const X = px(run.x[i]), Y = py(T); i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
+    ctx.stroke(); ctx.setLineDash([]);
+  };
+  draw(exact.T, "#58a6ff", [10, 8]);
+  draw(run.T, "#ffa657", []);
+  // nodes
+  ctx.fillStyle = "#ffa657";
+  run.x.forEach((x, i) => { ctx.beginPath(); ctx.arc(px(x), py(run.T[i]), 3.5, 0, Math.PI * 2); ctx.fill(); });
+  document.getElementById("meta").textContent =
+    "t = " + run.t + " s, " + run.steps + " steps, dt = " + run.dt.toFixed(3) + " s";
+  [...document.querySelectorAll("#times button")].forEach((b, k) => b.className = k === i ? "on" : "");
+}
+
+D.runs.forEach((run, i) => {
+  const b = document.createElement("button");
+  b.textContent = "t = " + run.t + " s";
+  b.onclick = () => { current = i; frame(i); };
+  document.getElementById("times").append(b);
+});
+
+const tb = document.getElementById("frames");
+D.runs.forEach((run, i) => {
+  const exact = D.exact[i].T;
+  const err = Math.max(...run.T.map((v, k) => Math.abs(v - exact[k])));
+  const tr = document.createElement("tr");
+  const cells = [run.t.toFixed(1), run.steps, run.r.toFixed(2), Math.max(...run.T).toFixed(5), err.toExponential(2)];
+  cells.forEach((c) => { const td = document.createElement("td"); td.className = "num"; td.textContent = c; tr.append(td); });
+  tb.append(tr);
+});
+
+frame(current);
+</script>
+</body>
+</html>
