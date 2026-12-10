@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "amer-karim-heat-conduction"
+version = "1.0.0"
+description = "1D heat conduction on a rod: explicit finite differences and Crank-Nicolson, checked against the exact solution."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Amer Karim" }]
+keywords = ["heat-conduction", "finite-difference", "crank-nicolson", "physics", "amer-karim"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+heat-rod = "heat:main"
+
+[tool.setuptools]
+py-modules = ["heat"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
