@@ -74,7 +74,7 @@ function frame(i) {
   ctx.strokeStyle = "#30363d"; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(x0, y1); ctx.lineTo(x0, y0); ctx.lineTo(x1, y0); ctx.stroke();
   ctx.fillStyle = "#8b949e"; ctx.font = "22px ui-monospace, monospace";
-  ctx.fillText("T", 40, y1 + 8); ctx.fillText("x (m)", x1 - 60, y0 + 40);
+  ctx.fillText("T", 30, y1 - 16); ctx.fillText("x (m)", x1 - 60, y0 + 40);
   for (let v = 0; v <= 1.0001; v += 0.25) {
     const y = y0 - v * (y0 - y1);
     ctx.strokeStyle = "#21262d"; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
