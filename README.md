@@ -1,3 +1,11 @@
+<!-- ak-author -->
+<p align="center">
+  <a href="https://eng-amer-karim.vercel.app"><img src="author.png" width="88" height="88" alt="Eng. Amer Karim"></a><br>
+  <a href="https://eng-amer-karim.vercel.app"><b>Eng. Amer Karim</b> — Senior 2027 · One Day or Day One</a>
+</p>
+
+---
+
 # Amer Karim Heat Conduction
 
 1D heat conduction on a rod, in pure Python with no dependencies: the heat equation `dT/dt = alpha * d2T/dx2` with fixed end temperatures, solved two ways and checked against the exact solution.
