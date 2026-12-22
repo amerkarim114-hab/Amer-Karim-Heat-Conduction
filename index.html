@@ -28,6 +28,16 @@
   footer{margin-top:32px;color:var(--muted);font-size:.85rem}
   a{color:var(--accent)}
   code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+
+:root{--bg:#071c19;--panel:#102e28;--line:#28584c;--text:#e5f8ef;--muted:#a6c7ba;--accent:#62d6aa;--warm:#f3aa72;--good:#74dca3}
+body{background:radial-gradient(ellipse at top right,#18493d 0,transparent 38rem),var(--bg)}
+section,article,canvas,svg{border-radius:12px}
+button,input,select{font:inherit}
+button{transition:background-color .18s ease,transform .18s ease}
+button:hover{transform:translateY(-1px)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media(max-width:600px){body{overflow-wrap:anywhere}table{font-size:13px}button{min-height:40px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}button:hover{transform:none}}
 </style>
 <script type="application/ld+json">
 {
